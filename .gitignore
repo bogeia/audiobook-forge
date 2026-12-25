@@ -1,0 +1,34 @@
+# Local tools and credentials
+.venv/
+.work/
+.cache/
+__pycache__/
+*.py[cod]
+.DS_Store
+.env
+.env.*
+*.pem
+*.key
+*.log
+*.phar
+*.dylib
+*.so
+
+# Originals, generated media and local reports contain private data
+originals/
+preview/
+trimmed/
+m4b/
+manifests/
+reports/
+output/
+cover.*
+*.m4a
+*.m4b
+*.M4A
+*.M4B
+*.aac
+*.mp3
+*.mp4
+*.flac
+*.wav
