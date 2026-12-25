@@ -10,9 +10,8 @@ from unittest.mock import patch
 
 import numpy as np
 
-import detect
 import forge
-import media
+from audiobook_forge import detect, media
 
 
 TRAIN = (
@@ -59,7 +58,7 @@ class WaveformTest(unittest.TestCase):
             clip = clips[args[args.index("-i") + 1]]
             return subprocess.CompletedProcess(args, 0, stdout=clip.tobytes())
 
-        with patch("detect.subprocess.run", side_effect=decode):
+        with patch("audiobook_forge.detect.subprocess.run", side_effect=decode):
             model, _ = detect.train(rows[:2])
             matched = detect.analyze(rows[0], model)
             unmatched = detect.analyze(rows[2], model)

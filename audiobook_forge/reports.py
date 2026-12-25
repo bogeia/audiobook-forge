@@ -262,7 +262,7 @@ def _body(out, stage, data, rows):
                 samples = sum(item["samples"] for item in priming)
                 yield f"第 {volume['volume']} 卷在 {numbers} 集合计呈现 {samples} 个源首包中的静音预滚采样。"
     if stage == "merge":
-        project = Path(__file__).resolve().parent
+        project = Path(__file__).resolve().parent.parent
         yield ""
         yield "## 清单与项目工具"
         yield ""

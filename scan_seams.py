@@ -12,7 +12,7 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
-import volumes
+from audiobook_forge import volumes
 
 
 PACKETS = 65

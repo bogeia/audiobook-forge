@@ -11,7 +11,7 @@ from tempfile import TemporaryDirectory
 
 import numpy as np
 
-import detect
+from audiobook_forge import detect
 
 
 RATE = 8000

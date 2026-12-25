@@ -2,7 +2,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from media import Packet, _choose_packets, _verify_payload
+from audiobook_forge.media import Packet, _choose_packets, _verify_payload
 
 
 class PacketTests(unittest.TestCase):

@@ -15,7 +15,7 @@ import sys
 from tempfile import TemporaryDirectory
 from threading import Lock
 
-import media
+from audiobook_forge import media
 
 
 def _read(path: Path, *, optional: bool = False) -> dict:
@@ -198,7 +198,7 @@ def _decision(source: dict, result: dict) -> dict:
 
 
 def _detect(args, samples: list[dict], rows: list[dict], preview: bool) -> dict:
-    import detect
+    from audiobook_forge import detect
 
     settings = {"head": 45.0 if args.head is None else args.head,
                 "tail": 25.0 if args.tail is None else args.tail, "threshold": args.threshold}
@@ -297,7 +297,7 @@ def _cover(args, rows: list[dict]) -> Path | None:
 
 
 def _bundle(args, groups: list[list[dict]], cover: Path | None, *, preview: bool) -> list[dict]:
-    import volumes
+    from audiobook_forge import volumes
 
     cover_hash = _fingerprint(cover)["sha256"] if cover else None
     implementation = _fingerprint(Path(volumes.__file__))["sha256"]
@@ -422,7 +422,7 @@ def _run_stage(args, sources: dict[int, Path], inventory: dict) -> dict:
         target = manifest_dir / "trim-results.json"
 
     else:
-        import volumes
+        from audiobook_forge import volumes
 
         trimmed = _read(manifest_dir / "trim-results.json")
         decisions = _existing_decisions(args)
@@ -442,7 +442,7 @@ def _run_stage(args, sources: dict[int, Path], inventory: dict) -> dict:
         target = manifest_dir / "chapter-mapping.json"
 
     _save(target, data, args.output)
-    import reports
+    from audiobook_forge import reports
     reports.write(args.output, args.stage, data)
     return data
 

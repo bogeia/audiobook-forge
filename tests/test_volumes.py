@@ -4,8 +4,8 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from media import Packet
-from volumes import _Episode, _SWITCHABLE_AAC, _atom, _episode, _ffmetadata, _prepare_episodes, split
+from audiobook_forge.media import Packet
+from audiobook_forge.volumes import _Episode, _SWITCHABLE_AAC, _atom, _episode, _ffmetadata, _prepare_episodes, split
 
 
 def episodes(count, *, start=1, duration=660, config="a"):
@@ -63,7 +63,7 @@ class UntrimmedTimelineTests(unittest.TestCase):
             path.write_bytes(movie)
             row = {"number": 51, "path": str(path), "size": len(movie), "start_pts": 0,
                    "duration": nominal / rate, "initial_padding": skip, "duration_ts": nominal}
-            with patch("volumes.media.packets", side_effect=([raw_start, raw_end], timed)):
+            with patch("audiobook_forge.volumes.media.packets", side_effect=([raw_start, raw_end], timed)):
                 return _episode(row, rate)
 
     def test_subject_to_movie_clock_rounding_the_physical_audio_end_is_authoritative(self):
@@ -82,8 +82,8 @@ class ApplePrerollTests(unittest.TestCase):
             row.update(extradata_hash=asc, title=str(row["number"]))
         audio = [_Episode(row, Path(f"{row['number']}.m4a"), 4096, skip, 4096 - skip)
                  for row, skip in zip(rows, (962, 962, 0, 962), strict=True)]
-        with (patch("volumes._episode", side_effect=audio),
-              patch("volumes.media._run", return_value=b"\0" * 8) as decode):
+        with (patch("audiobook_forge.volumes._episode", side_effect=audio),
+              patch("audiobook_forge.volumes.media._run", return_value=b"\0" * 8) as decode):
             result = _prepare_episodes(rows, 44100)
         decode.assert_called_once()
         self.assertEqual([episode.preroll for episode in result], [0, 0, 0, 1])
@@ -94,8 +94,8 @@ class ApplePrerollTests(unittest.TestCase):
     def test_nonzero_priming_sample_is_rejected(self):
         rows = episodes(1) + episodes(1, start=2, config="b")
         audio = [_Episode(row, Path(f"{row['number']}.m4a"), 4096, 962, 3134) for row in rows]
-        with (patch("volumes._episode", side_effect=audio),
-              patch("volumes.media._run", return_value=b"\0" * 7 + b"\1"),
+        with (patch("audiobook_forge.volumes._episode", side_effect=audio),
+              patch("audiobook_forge.volumes.media._run", return_value=b"\0" * 7 + b"\1"),
               self.assertRaisesRegex(ValueError, "首采样未验证为双声道静音")):
             _prepare_episodes(rows, 44100)
 

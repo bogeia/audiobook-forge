@@ -80,16 +80,16 @@ swift verify_apple.swift "$OUTPUT/preview/preview-results.json"
 - **只想看检测结果？** 运行 `"$PY" forge.py detect -i "$INPUT" -o "$OUTPUT" --dry-run`。它会写入缓存、`manifests/detect-results.dry-run.json` 和 `reports/detection-dry-run-report.md`，不生成音频。正式裁切前仍需运行常规 `detect`。
 - **发现缺号或重号？** 用 `scan` 单独检查。编号异常时查看 `manifests/manifest.json` 中的 `missing_ranges`、`duplicates` 和 `invalid`。修正音源目录后重新扫描。
 - **有些集仍有片头片尾？** 对照检测报告中的匹配分数和原因。若不同阶段使用不同录音，可在 `preview` 和 `detect` 加上 `--samples`，传入实际存在的集号，用逗号分隔。运行 `"$PY" forge.py --help` 查看窗口、阈值、并发和分卷参数。
-- **中途失败？** 用相同目录和参数重跑失败阶段。工具会复用校验通过的结果。修改音源或检测参数后，从检测和裁切重新开始。调整过接缝时，续跑也要指定同一份 `--decisions` 清单。
+- **中途失败？** 用相同目录和参数重跑失败阶段。工具会复用校验通过的结果。修改音源或检测参数后，从检测和裁切重新开始。调整过接缝时，续跑也要指定同一份 `--decisions` 清单。封装模块更新后，首次运行 `preview` 或 `merge` 会重新封装对应的 M4B，仍然直接复制 AAC 包。
 - **遇到 AAC 接缝报错、配置变化或尾端静音警示？** 参阅[接缝复核与验收说明](docs/verification.md)，其中列出复测步骤和通过条件。
 
 ## 开发与许可
 
-默认测试使用临时文件和合成波形，无需个人音源。
+命令入口保留在项目根目录。修改 [音频处理模块](audiobook_forge/) 时，在 [tests/](tests/) 中补充对应的回归测试。默认测试使用临时文件和合成波形，无需个人音源。
 
 ```sh
 .venv/bin/python -m unittest discover -v
 swiftc -typecheck verify_apple.swift
 ```
 
-贡献代码前请阅读 [AGENTS.md](AGENTS.md)。报告和清单含本地路径及书籍信息，分享问题时请先脱敏。源码采用 [MIT 许可证](LICENSE)。
+贡献代码前请阅读 [AGENTS.md](AGENTS.md)。报告和清单含本地路径及书籍信息。实验音频、本地工具和用 `--out` 自定义文件名的报告请保存在 `.work/` 或仓库外，分享问题时先脱敏。源码采用 [MIT 许可证](LICENSE)。

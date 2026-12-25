@@ -7,9 +7,8 @@ from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
 
-import detect
 import forge
-import media
+from audiobook_forge import detect, media
 
 
 def _clip(source, output, packets, first, stop, *, physical=False):

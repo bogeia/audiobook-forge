@@ -8,9 +8,8 @@ import struct
 from tempfile import TemporaryDirectory
 import unittest
 
-import media
 import scan_seams
-import volumes
+from audiobook_forge import media, volumes
 
 
 class PacketWindowTests(unittest.TestCase):

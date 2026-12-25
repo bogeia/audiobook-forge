@@ -12,7 +12,7 @@ import subprocess
 from tempfile import TemporaryDirectory
 from typing import NamedTuple
 
-import media
+from . import media
 
 
 _AAC_FIELDS = (

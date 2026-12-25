@@ -8,7 +8,7 @@ import unittest
 from unittest.mock import patch
 
 import forge
-import reports
+from audiobook_forge import reports
 
 
 class ForgeTests(unittest.TestCase):
@@ -75,6 +75,15 @@ class ForgeTests(unittest.TestCase):
         preview = (self.output / "preview" / "preview-report.md").read_text(encoding="utf-8")
         self.assertNotIn("分卷依据", preview)
 
+    def test_merge_report_links_to_project_root(self):
+        reports.write(self.output, "merge", {"episodes": [{"number": 1}]})
+        report = (self.output / "reports" / "processing-report.md").read_text(encoding="utf-8")
+        project = Path(forge.__file__).resolve().parent
+        self.assertIn(f"项目目录 `{project}`", report)
+        self.assertIn(f"[加工工具](<{project / 'forge.py'}>)", report)
+        self.assertIn(f"[Apple 验收工具](<{project / 'verify_apple.swift'}>)", report)
+        self.assertIn(f"[README](<{project / 'README.md'}>)", report)
+
     def test_merge_requires_confirmation_before_creating_outputs(self):
         with redirect_stderr(StringIO()) as errors:
             result = forge.main(["merge", "-i", str(self.source), "-o", str(self.output)])
@@ -100,8 +109,8 @@ class ForgeTests(unittest.TestCase):
         with (patch.object(forge, "_existing_decisions", return_value={"key": "run", "episodes": rows}),
               patch.object(forge, "_verified_trim"),
               patch.object(forge, "ThreadPoolExecutor", wraps=forge.ThreadPoolExecutor) as executor,
-              patch("volumes.split", return_value=[[row] for row in rows]),
-              patch("volumes.merge", side_effect=mux) as merge,
+              patch("audiobook_forge.volumes.split", return_value=[[row] for row in rows]),
+              patch("audiobook_forge.volumes.merge", side_effect=mux) as merge,
               self.assertLogs(level="WARNING"), redirect_stderr(StringIO()) as errors):
             result = forge.main(["merge", "-i", str(self.source), "-o", str(self.output),
                                  "--confirmed", "--jobs", "9"])
